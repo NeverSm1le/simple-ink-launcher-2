@@ -100,7 +100,6 @@
     <string name="button_scan_code_summary">Key (scan code %1$d)</string>
     <string name="press_button_dialog_message">Press the button you want to use</string>
     <string name="press_button_dialog_hint">If nothing happens when you press the button, your device does not deliver it to apps.</string>
-    <string name="button_back_rejected">Back button cannot be assigned</string>
     <string name="button_already_assigned">Already assigned to the other button</string>
     <string name="cancel_button">Cancel</string>
     <string name="clear_button">Clear</string>

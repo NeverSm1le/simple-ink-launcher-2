@@ -96,12 +96,11 @@ public class MainScreenPreferencesFragment extends BasePreferencesFragment {
                 .create();
 
         dialog.setOnKeyListener((d, keyCode, event) -> {
-            if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) {
-                return true;
-            }
             if (KeyAssignment.isForbiddenKey(keyCode)) {
-                messageView.setText(R.string.button_back_rejected);
-                messageView.setVisibility(View.VISIBLE);
+                // Back is never assigned; let the dialog handle it so it closes as usual
+                return false;
+            }
+            if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) {
                 return true;
             }
             val candidate = new KeyAssignment(keyCode, event.getScanCode());

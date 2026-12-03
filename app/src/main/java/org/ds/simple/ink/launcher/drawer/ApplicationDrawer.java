@@ -158,30 +158,33 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
         val firstVisibleRow = getFirstVisiblePosition() / numColumns;
         val firstRowTop = getChildAt(0).getTop() - getListPaddingTop();
         val currentScrollY = Math.max(0, firstVisibleRow * rowStride - firstRowTop);
-        val firstFullyVisibleRow = (currentScrollY + rowStride - 1) / rowStride;
 
-        final int targetScrollY;
-        if (direction > 0) {
-            if (currentScrollY >= maxScrollY) {
-                return false;
-            }
-            val targetRow = firstFullyVisibleRow + rowsPerPage;
-            targetScrollY = Math.min(maxScrollY, targetRow * rowStride);
-        } else {
-            if (currentScrollY <= 0) {
-                return false;
-            }
-            val targetRow = Math.max(0, firstFullyVisibleRow - rowsPerPage);
-            targetScrollY = targetRow * rowStride;
-        }
+        val pageStride = rowsPerPage * rowStride;
+        val targetScrollY = direction > 0
+                ? PageScrollMath.nextTarget(currentScrollY, maxScrollY, pageStride)
+                : PageScrollMath.previousTarget(currentScrollY, pageStride);
 
         val deltaY = targetScrollY - currentScrollY;
         if (deltaY == 0) {
             return false;
         }
 
-        scrollListBy(deltaY);
+        scrollInSteps(deltaY, viewportHeight);
         return true;
+    }
+
+    /**
+     * AbsListView limits a single scroll step to about one viewport height, so a full page
+     * can need more than one call. No animation is involved.
+     */
+    private void scrollInSteps(final int deltaY, final int viewportHeight) {
+        val maxStep = Math.max(1, viewportHeight - 1);
+        int remaining = deltaY;
+        while (remaining != 0) {
+            val step = PageScrollMath.clampStep(remaining, maxStep);
+            scrollListBy(step);
+            remaining -= step;
+        }
     }
 
     @Override
