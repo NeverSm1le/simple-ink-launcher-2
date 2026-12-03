@@ -292,6 +292,10 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
 
     @Override
     public void onSharedPreferenceChanged(final SharedPreferences sharedPreferences, final String key) {
+        if (key == null) {
+            // Android 11+ passes a null key when the preferences are cleared
+            return;
+        }
         if (key.equals(iconsThemeKey)) {
             notifyIconsThemeChanged(getIconsTheme());
         }

@@ -66,6 +66,6 @@ public class LauncherPreferencesFragment extends BasePreferencesFragment {
 
     private void showFragment(final DialogFragment dialogFragment) {
         dialogFragment.setTargetFragment(this, 0);
-        dialogFragment.show(requireFragmentManager(), null);
+        dialogFragment.show(getParentFragmentManager(), null);
     }
 }
