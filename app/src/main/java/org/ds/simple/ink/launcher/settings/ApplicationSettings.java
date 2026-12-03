@@ -22,6 +22,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.view.KeyEvent;
 
 import com.google.common.collect.ImmutableSet;
 
@@ -143,6 +144,12 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private final String mainScreenIconsSizeKey;
     private final int mainScreenIconsSizeDefault;
 
+    private final String nextPageButtonKeyCodeKey;
+    private final String nextPageButtonScanCodeKey;
+
+    private final String previousPageButtonKeyCodeKey;
+    private final String previousPageButtonScanCodeKey;
+
     private final Set<String> mainScreenPreferenceKeys = new HashSet<>();
 
     private final Map<OnIconsThemeChangeListener, Object> iconsThemeChangeListeners = new WeakHashMap<>();
@@ -184,6 +191,12 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
 
         this.mainScreenIconsSizeKey = resources.getString(R.string.main_screen_icons_size_key);
         this.mainScreenIconsSizeDefault = resources.getInteger(R.integer.main_screen_icons_size_default_value);
+
+        this.nextPageButtonKeyCodeKey = resources.getString(R.string.next_page_button_key_code_key);
+        this.nextPageButtonScanCodeKey = resources.getString(R.string.next_page_button_scan_code_key);
+
+        this.previousPageButtonKeyCodeKey = resources.getString(R.string.previous_page_button_key_code_key);
+        this.previousPageButtonScanCodeKey = resources.getString(R.string.previous_page_button_scan_code_key);
 
         mainScreenPreferenceKeys.add(mainScreenColumnsKey);
         mainScreenPreferenceKeys.add(mainScreenIconsSizeKey);
@@ -228,6 +241,32 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         val columns = sharedPreferences.getInt(mainScreenColumnsKey, mainScreenColumnsDefault);
         val iconsSize = sharedPreferences.getInt(mainScreenIconsSizeKey, mainScreenIconsSizeDefault);
         return new MainScreenPreferences(columns, iconsSize);
+    }
+
+    public KeyAssignment getNextPageButton() {
+        val keyCode = sharedPreferences.getInt(nextPageButtonKeyCodeKey, KeyEvent.KEYCODE_UNKNOWN);
+        val scanCode = sharedPreferences.getInt(nextPageButtonScanCodeKey, 0);
+        return new KeyAssignment(keyCode, scanCode);
+    }
+
+    public void setNextPageButton(@NonNull final KeyAssignment assignment) {
+        sharedPreferences.edit()
+                .putInt(nextPageButtonKeyCodeKey, assignment.getKeyCode())
+                .putInt(nextPageButtonScanCodeKey, assignment.getScanCode())
+                .apply();
+    }
+
+    public KeyAssignment getPreviousPageButton() {
+        val keyCode = sharedPreferences.getInt(previousPageButtonKeyCodeKey, KeyEvent.KEYCODE_UNKNOWN);
+        val scanCode = sharedPreferences.getInt(previousPageButtonScanCodeKey, 0);
+        return new KeyAssignment(keyCode, scanCode);
+    }
+
+    public void setPreviousPageButton(@NonNull final KeyAssignment assignment) {
+        sharedPreferences.edit()
+                .putInt(previousPageButtonKeyCodeKey, assignment.getKeyCode())
+                .putInt(previousPageButtonScanCodeKey, assignment.getScanCode())
+                .apply();
     }
 
     private String getDefaultReaderApplication() {

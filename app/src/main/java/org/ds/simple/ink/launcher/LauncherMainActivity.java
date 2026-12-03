@@ -19,6 +19,7 @@
 package org.ds.simple.ink.launcher;
 
 import android.os.Bundle;
+import android.view.KeyEvent;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -73,6 +74,29 @@ public class LauncherMainActivity extends BaseLauncherActivity {
         toolbarPositioner = new ToolbarPositioner(this);
         toolbarPositioner.positionTo(applicationSettings.getToolbarLocation());
         applicationSettings.registerToolbarLocationChangeListener(toolbarPositioner);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(final KeyEvent event) {
+        val applicationSettings = getApplicationSettings();
+        val nextButton = applicationSettings.getNextPageButton();
+        val previousButton = applicationSettings.getPreviousPageButton();
+
+        val keyCode = event.getKeyCode();
+        val scanCode = event.getScanCode();
+        val isNext = nextButton.matches(keyCode, scanCode);
+        val isPrevious = !isNext && previousButton.matches(keyCode, scanCode);
+
+        if (isNext || isPrevious) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && event.getRepeatCount() == 0
+                    && applicationDrawer != null
+                    && applicationDrawer.getCheckedItemCount() == 0) {
+                applicationDrawer.turnPage(isNext ? 1 : -1);
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     private void disableBackNavigation() {

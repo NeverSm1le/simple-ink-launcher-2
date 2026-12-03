@@ -52,4 +52,23 @@
             />
 
     </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/buttons_preference_section"
+        app:layout="@layout/preference_category_custom"
+        >
+
+        <Preference
+            app:key="@string/next_page_button_key"
+            app:title="@string/next_page_button_title"
+            app:layout="@layout/preference_custom"
+            />
+
+        <Preference
+            app:key="@string/previous_page_button_key"
+            app:title="@string/previous_page_button_title"
+            app:layout="@layout/preference_custom"
+            />
+
+    </PreferenceCategory>
 </androidx.preference.PreferenceScreen>

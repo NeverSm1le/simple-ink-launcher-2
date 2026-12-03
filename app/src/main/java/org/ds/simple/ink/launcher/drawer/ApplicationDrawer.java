@@ -127,6 +127,63 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
         return getAdapter().getCount();
     }
 
+    public boolean turnPage(final int direction) {
+        if (direction == 0) {
+            return false;
+        }
+
+        val totalItems = getCount();
+        val numColumns = getNumColumns();
+        if (totalItems <= 0 || numColumns <= 0 || getChildCount() == 0) {
+            return false;
+        }
+
+        val rowHeight = getChildAt(0).getHeight();
+        val viewportHeight = getHeight() - getListPaddingTop() - getListPaddingBottom();
+        if (rowHeight <= 0 || viewportHeight <= 0) {
+            return false;
+        }
+
+        val verticalSpacing = getVerticalSpacing();
+        val rowStride = rowHeight + verticalSpacing;
+        val totalRows = (totalItems + numColumns - 1) / numColumns;
+        val rowsPerPage = Math.max(1, (viewportHeight + verticalSpacing) / rowStride);
+
+        if (totalRows <= rowsPerPage) {
+            return false;
+        }
+
+        val totalContentHeight = totalRows * rowHeight + (totalRows - 1) * verticalSpacing;
+        val maxScrollY = Math.max(0, totalContentHeight - viewportHeight);
+        val firstVisibleRow = getFirstVisiblePosition() / numColumns;
+        val firstRowTop = getChildAt(0).getTop() - getListPaddingTop();
+        val currentScrollY = Math.max(0, firstVisibleRow * rowStride - firstRowTop);
+        val firstFullyVisibleRow = (currentScrollY + rowStride - 1) / rowStride;
+
+        final int targetScrollY;
+        if (direction > 0) {
+            if (currentScrollY >= maxScrollY) {
+                return false;
+            }
+            val targetRow = firstFullyVisibleRow + rowsPerPage;
+            targetScrollY = Math.min(maxScrollY, targetRow * rowStride);
+        } else {
+            if (currentScrollY <= 0) {
+                return false;
+            }
+            val targetRow = Math.max(0, firstFullyVisibleRow - rowsPerPage);
+            targetScrollY = targetRow * rowStride;
+        }
+
+        val deltaY = targetScrollY - currentScrollY;
+        if (deltaY == 0) {
+            return false;
+        }
+
+        scrollListBy(deltaY);
+        return true;
+    }
+
     @Override
     public ApplicationDrawerAdapter getAdapter() {
         return (ApplicationDrawerAdapter) super.getAdapter();

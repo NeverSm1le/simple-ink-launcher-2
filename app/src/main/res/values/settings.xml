@@ -83,6 +83,28 @@
     <integer name="main_screen_icons_size_max_value">100</integer>
     <integer name="main_screen_icons_size_default_value">65</integer>
 
+    <!-- Buttons section -->
+    <string name="buttons_preference_section">Buttons</string>
+
+    <string name="next_page_button_key" translatable="false">nextPageButton</string>
+    <string name="next_page_button_title">Next page button</string>
+    <string name="next_page_button_key_code_key" translatable="false">nextPageButtonKeyCode</string>
+    <string name="next_page_button_scan_code_key" translatable="false">nextPageButtonScanCode</string>
+
+    <string name="previous_page_button_key" translatable="false">previousPageButton</string>
+    <string name="previous_page_button_title">Previous page button</string>
+    <string name="previous_page_button_key_code_key" translatable="false">previousPageButtonKeyCode</string>
+    <string name="previous_page_button_scan_code_key" translatable="false">previousPageButtonScanCode</string>
+
+    <string name="button_not_set">Not set</string>
+    <string name="button_scan_code_summary">Key (scan code %1$d)</string>
+    <string name="press_button_dialog_message">Press the button you want to use</string>
+    <string name="press_button_dialog_hint">If nothing happens when you press the button, your device does not deliver it to apps.</string>
+    <string name="button_back_rejected">Back button cannot be assigned</string>
+    <string name="button_already_assigned">Already assigned to the other button</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="clear_button">Clear</string>
+
     <!-- Toolbar section -->
     <string name="toolbar_preference_section">Toolbar</string>
     <string name="show_backlight_switch_key" translatable="false">showBacklightSwitch</string>
