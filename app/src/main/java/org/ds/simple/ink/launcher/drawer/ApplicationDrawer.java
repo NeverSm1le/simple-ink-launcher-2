@@ -27,7 +27,6 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.AbsListView;
-import android.widget.AdapterView;
 import android.widget.GridView;
 
 import org.ds.simple.ink.launcher.BaseLauncherActivity;
@@ -46,9 +45,6 @@ import java.util.WeakHashMap;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
-
-import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
-import static android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED;
 
 public class ApplicationDrawer extends GridView implements ActivityTypeAware,
                                                            ApplicationRepository.OnCacheUpdateListener,
@@ -79,6 +75,9 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
      */
     private GestureDetector longPressOnEmptySpaceDetector;
 
+    private int requestedColumns;
+    private boolean pinnedColumnShown;
+
     public ApplicationDrawer(final Context context, final AttributeSet attrs) {
         super(context, attrs);
         setOnItemClickListener(new StartSelectedActivity());
@@ -108,12 +107,28 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
 
     public void hideApplications(@NonNull final Set<String> componentFlattenNames) {
         getAdapter().hideItems(componentFlattenNames);
+        notifyTotalCountChanged(getCount());
     }
 
     public void applyMainScreenPreferences(@NonNull final MainScreenPreferences preferences) {
         val density = getResources().getDisplayMetrics().density;
         getAdapter().setItemIconSize((int) (preferences.getIconSize() * density));
-        setNumColumns(preferences.getColumns());
+        this.requestedColumns = preferences.getColumns();
+        applyEffectiveColumns();
+    }
+
+    public void setPinnedColumnShown(final boolean shown) {
+        if (this.pinnedColumnShown != shown) {
+            this.pinnedColumnShown = shown;
+            applyEffectiveColumns();
+        }
+    }
+
+    private void applyEffectiveColumns() {
+        if (requestedColumns <= 0) {
+            return;
+        }
+        setNumColumns(GridColumns.effective(requestedColumns, pinnedColumnShown));
     }
 
     @Override
@@ -206,7 +221,6 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
     @Override
     public void hideApplicationsPreferenceChanged(final Set<String> newComponentFlattenNames) {
         hideApplications(newComponentFlattenNames);
-        notifyTotalCountChanged(getCount());
     }
 
     @Override
@@ -240,17 +254,6 @@ public class ApplicationDrawer extends GridView implements ActivityTypeAware,
 
         private boolean isNotPressedOnGridItem(final MotionEvent event) {
             return pointToPosition((int) event.getX(), (int) event.getY()) == -1;
-        }
-    }
-
-    private static class StartSelectedActivity implements AdapterView.OnItemClickListener {
-
-        @Override
-        public void onItemClick(final AdapterView<?> parent, final View view, final int position, final long id) {
-            val applicationInfo = (ApplicationInfo) parent.getItemAtPosition(position);
-            val intent = Intent.makeMainActivity(applicationInfo.getComponentName());
-            intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-            view.getContext().startActivity(intent);
         }
     }
 }

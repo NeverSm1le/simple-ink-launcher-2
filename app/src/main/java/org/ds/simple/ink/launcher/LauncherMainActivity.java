@@ -20,11 +20,14 @@ package org.ds.simple.ink.launcher;
 
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.widget.LinearLayout;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import org.ds.simple.ink.launcher.drawer.ApplicationDrawer;
+import org.ds.simple.ink.launcher.drawer.PinnedAppsColumn;
+import org.ds.simple.ink.launcher.drawer.PinnedColumnController;
 import org.ds.simple.ink.launcher.toolbar.ApplicationDrawerToolbar;
 import org.ds.simple.ink.launcher.toolbar.ToolbarPositioner;
 
@@ -41,6 +44,9 @@ public class LauncherMainActivity extends BaseLauncherActivity {
     @SuppressWarnings("FieldCanBeLocal")
     private ApplicationDrawerToolbar applicationDrawerToolbar;
 
+    @SuppressWarnings("FieldCanBeLocal")
+    private PinnedColumnController pinnedColumnController;
+
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,13 +60,27 @@ public class LauncherMainActivity extends BaseLauncherActivity {
         applicationDrawer = findViewById(R.id.apps_grid);
         applicationDrawer.setApplications(applicationRepository.listAll(false));
         applicationDrawer.sortApplications(applicationSettings.getSortingStrategy());
-        applicationDrawer.hideApplications(applicationSettings.getHiddenApplications());
         applicationDrawer.applyMainScreenPreferences(applicationSettings.getMainScreenPreferences());
 
+        val appsArea = (LinearLayout) findViewById(R.id.apps_area);
+        val pinnedAppsColumn = (PinnedAppsColumn) findViewById(R.id.pinned_apps_column);
+        pinnedColumnController = new PinnedColumnController(
+                applicationSettings,
+                applicationRepository,
+                applicationDrawer,
+                appsArea,
+                pinnedAppsColumn
+        );
+        pinnedColumnController.initialize();
+
         applicationRepository.registerCacheUpdateListener(applicationDrawer);
+        applicationRepository.registerCacheUpdateListener(pinnedColumnController);
         applicationSettings.registerSortingStrategyChangeListener(applicationDrawer);
-        applicationSettings.registerHideApplicationsChangeListener(applicationDrawer);
         applicationSettings.registerMainScreenPreferencesChangeListener(applicationDrawer);
+        applicationSettings.registerPinnedColumnPreferencesChangeListener(pinnedColumnController);
+        applicationSettings.registerHideApplicationsChangeListener(pinnedColumnController);
+        applicationSettings.registerPinnedApplicationsChangeListener(pinnedColumnController);
+        applicationSettings.registerPinnedColumnSideChangeListener(pinnedColumnController);
 
         applicationDrawerToolbar = findViewById(R.id.app_drawer_toolbar);
         applicationDrawerToolbar.setTotalItemsCount(applicationDrawer.getCount());

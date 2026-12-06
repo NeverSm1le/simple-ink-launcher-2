@@ -83,6 +83,51 @@
     <integer name="main_screen_icons_size_max_value">100</integer>
     <integer name="main_screen_icons_size_default_value">65</integer>
 
+    <string name="pinned_column_preference_section">Pinned apps column</string>
+    <string name="pinned_applications_key" translatable="false">pinnedApplications</string>
+    <string name="pinned_column_side_key" translatable="false">pinnedColumnSide</string>
+    <string name="pinned_column_side_title">Pinned apps column</string>
+    <string name="pinned_column_side_summary">Show pinned applications on the left or right edge of the main screen</string>
+    <string name="pinned_column_side_default_value" translatable="false">OFF</string>
+    <string name="pinned_column_side_off">Off</string>
+    <string name="pinned_column_side_left">Left</string>
+    <string name="pinned_column_side_right">Right</string>
+
+    <string name="pinned_column_icons_size_key" translatable="false">pinnedColumnIconsSize</string>
+    <string name="pinned_column_icons_size_title">Pinned icons size</string>
+    <integer name="pinned_column_icons_size_min_value">24</integer>
+    <integer name="pinned_column_icons_size_max_value">100</integer>
+    <integer name="pinned_column_icons_size_default_value">65</integer>
+
+    <string name="pinned_column_fill_from_bottom_key" translatable="false">pinnedColumnFillFromBottom</string>
+    <string name="pinned_column_fill_from_bottom_title">Fill from the bottom</string>
+    <string name="pinned_column_fill_from_bottom_summary">Pinned apps start at the bottom edge and grow upward</string>
+    <bool name="pinned_column_fill_from_bottom_default_value">false</bool>
+
+    <string name="pinned_column_edge_padding_key" translatable="false">pinnedColumnEdgePadding</string>
+    <string name="pinned_column_edge_padding_title">Pinned column padding</string>
+    <integer name="pinned_column_edge_padding_min_value">0</integer>
+    <integer name="pinned_column_edge_padding_max_value">300</integer>
+    <integer name="pinned_column_edge_padding_default_value">0</integer>
+
+    <string-array name="pinned_column_side_labels">
+        <item>@string/pinned_column_side_off</item>
+        <item>@string/pinned_column_side_left</item>
+        <item>@string/pinned_column_side_right</item>
+    </string-array>
+
+    <string-array name="pinned_column_side_values">
+        <item>OFF</item>
+        <item>LEFT</item>
+        <item>RIGHT</item>
+    </string-array>
+
+    <array name="pinned_column_side_icons">
+        <item>@drawable/ic_pinned_column_off</item>
+        <item>@drawable/ic_pinned_column_left</item>
+        <item>@drawable/ic_pinned_column_right</item>
+    </array>
+
     <!-- Buttons section -->
     <string name="buttons_preference_section">Buttons</string>
 

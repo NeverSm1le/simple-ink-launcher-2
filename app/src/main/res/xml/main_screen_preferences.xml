@@ -54,6 +54,55 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/pinned_column_preference_section"
+        app:layout="@layout/preference_category_custom"
+        >
+
+        <org.ds.simple.ink.launcher.settings.preference.SingleChoiceListPreference
+            app:key="@string/pinned_column_side_key"
+            app:title="@string/pinned_column_side_title"
+            app:summary="@string/pinned_column_side_summary"
+            app:defaultValue="@string/pinned_column_side_default_value"
+            app:icon="@drawable/ic_pinned_column_left"
+            app:layout="@layout/preference_custom"
+            />
+
+        <androidx.preference.SeekBarPreference
+            app:layout="@layout/seekbar_preference_custom"
+            app:key="@string/pinned_column_icons_size_key"
+            app:title="@string/pinned_column_icons_size_title"
+            app:icon="@drawable/ic_main_screen_icons_size"
+            app:min="@integer/pinned_column_icons_size_min_value"
+            android:max="@integer/pinned_column_icons_size_max_value"
+            app:defaultValue="@integer/pinned_column_icons_size_default_value"
+            app:showSeekBarValue="true"
+            android:selectable="false"
+            />
+
+        <CheckBoxPreference
+            app:key="@string/pinned_column_fill_from_bottom_key"
+            app:title="@string/pinned_column_fill_from_bottom_title"
+            app:summary="@string/pinned_column_fill_from_bottom_summary"
+            app:defaultValue="@bool/pinned_column_fill_from_bottom_default_value"
+            app:icon="@drawable/ic_pinned_column_fill_bottom"
+            app:layout="@layout/preference_custom"
+            />
+
+        <androidx.preference.SeekBarPreference
+            app:layout="@layout/seekbar_preference_custom"
+            app:key="@string/pinned_column_edge_padding_key"
+            app:title="@string/pinned_column_edge_padding_title"
+            app:icon="@drawable/ic_pinned_column_padding"
+            app:min="@integer/pinned_column_edge_padding_min_value"
+            android:max="@integer/pinned_column_edge_padding_max_value"
+            app:defaultValue="@integer/pinned_column_edge_padding_default_value"
+            app:showSeekBarValue="true"
+            android:selectable="false"
+            />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/buttons_preference_section"
         app:layout="@layout/preference_category_custom"
         >

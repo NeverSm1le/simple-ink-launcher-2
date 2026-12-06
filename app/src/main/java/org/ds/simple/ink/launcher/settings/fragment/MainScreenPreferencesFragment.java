@@ -26,10 +26,12 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
 import androidx.preference.Preference;
 
 import org.ds.simple.ink.launcher.BaseLauncherActivity;
 import org.ds.simple.ink.launcher.R;
+import org.ds.simple.ink.launcher.settings.preference.SingleChoiceListPreference;
 import org.ds.simple.ink.launcher.settings.ApplicationSettings;
 import org.ds.simple.ink.launcher.settings.KeyAssignment;
 
@@ -42,6 +44,23 @@ public class MainScreenPreferencesFragment extends BasePreferencesFragment {
         setPreferencesFromResource(R.xml.main_screen_preferences, rootKey);
         setupButtonPreference(R.string.next_page_button_key, true);
         setupButtonPreference(R.string.previous_page_button_key, false);
+    }
+
+    @Override
+    public void onDisplayPreferenceDialog(final Preference preference) {
+        if (preference instanceof SingleChoiceListPreference) {
+            val key = preference.getKey();
+            if (key.equals(getString(R.string.pinned_column_side_key))) {
+                showFragment(new PinnedColumnSideFragment(key));
+            }
+        } else {
+            super.onDisplayPreferenceDialog(preference);
+        }
+    }
+
+    private void showFragment(final DialogFragment dialogFragment) {
+        dialogFragment.setTargetFragment(this, 0);
+        dialogFragment.show(getParentFragmentManager(), null);
     }
 
     private void setupButtonPreference(final int keyResId, final boolean isNext) {

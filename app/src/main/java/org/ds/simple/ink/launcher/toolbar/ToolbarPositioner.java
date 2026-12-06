@@ -50,18 +50,18 @@ public class ToolbarPositioner implements ApplicationSettings.OnToolbarLocationC
         constraintSet.clone(defaultConstraintSet);
 
         if (locationName == ToolbarLocationName.HIDDEN) {
-            constraintSet.connect(R.id.apps_grid, TOP, PARENT_ID, TOP);
-            constraintSet.connect(R.id.apps_grid, BOTTOM, PARENT_ID, BOTTOM);
+            constraintSet.connect(R.id.apps_area, TOP, PARENT_ID, TOP);
+            constraintSet.connect(R.id.apps_area, BOTTOM, PARENT_ID, BOTTOM);
             constraintSet.setVisibility(R.id.app_drawer_toolbar, View.GONE);
 
         }  else if (locationName == ToolbarLocationName.TOP) {
             constraintSet.connect(R.id.app_drawer_toolbar, TOP, PARENT_ID, TOP);
-            constraintSet.connect(R.id.apps_grid, TOP, R.id.app_drawer_toolbar, BOTTOM);
-            constraintSet.connect(R.id.apps_grid, BOTTOM, PARENT_ID, BOTTOM);
+            constraintSet.connect(R.id.apps_area, TOP, R.id.app_drawer_toolbar, BOTTOM);
+            constraintSet.connect(R.id.apps_area, BOTTOM, PARENT_ID, BOTTOM);
 
         } else if (locationName == ToolbarLocationName.BOTTOM) {
-            constraintSet.connect(R.id.apps_grid, TOP, PARENT_ID, TOP);
-            constraintSet.connect(R.id.apps_grid, BOTTOM, R.id.app_drawer_toolbar, TOP);
+            constraintSet.connect(R.id.apps_area, TOP, PARENT_ID, TOP);
+            constraintSet.connect(R.id.apps_area, BOTTOM, R.id.app_drawer_toolbar, TOP);
             constraintSet.connect(R.id.app_drawer_toolbar, BOTTOM, PARENT_ID, BOTTOM);
 
         }

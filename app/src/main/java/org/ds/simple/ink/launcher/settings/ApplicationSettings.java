@@ -28,12 +28,16 @@ import com.google.common.collect.ImmutableSet;
 
 import org.ds.simple.ink.launcher.R;
 import org.ds.simple.ink.launcher.apps.ApplicationInfo;
+import org.ds.simple.ink.launcher.drawer.PinnedApplications;
+import org.ds.simple.ink.launcher.drawer.PinnedColumnSide;
 import org.ds.simple.ink.launcher.settings.ApplicationSettings.OnMainScreenSettingsChangeListener.MainScreenPreferences;
+import org.ds.simple.ink.launcher.settings.ApplicationSettings.OnPinnedColumnSettingsChangeListener.PinnedColumnPreferences;
 import org.ds.simple.ink.launcher.sorting.SortingStrategies;
 import org.ds.simple.ink.launcher.sorting.SortingStrategyName;
 import org.ds.simple.ink.launcher.toolbar.ToolbarLocationName;
 import org.ds.simple.ink.launcher.utils.ComponentNameUtils;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Map;
@@ -113,6 +117,37 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         }
     }
 
+    public interface OnPinnedColumnSideChangeListener {
+
+        /**
+         * Called after pinned apps column side changes between OFF, LEFT, and RIGHT.
+         */
+        void pinnedColumnSideChanged(final PinnedColumnSide newSide);
+    }
+
+    public interface OnPinnedApplicationsChangeListener {
+
+        /**
+         * Called after the ordered list of pinned applications changes.
+         */
+        void pinnedApplicationsChanged(final PinnedApplications newPinnedApplications);
+    }
+
+    public interface OnPinnedColumnSettingsChangeListener {
+
+        /**
+         * Called after pinned apps column icon size, direction, or edge padding have changed.
+         */
+        void pinnedColumnPreferencesChanged(final PinnedColumnPreferences newPreferences);
+
+        @Value
+        class PinnedColumnPreferences {
+            private int iconSize;
+            private boolean fillFromBottom;
+            private int edgePadding;
+        }
+    }
+
     private final SortingStrategies sortingStrategies;
     private final SharedPreferences sharedPreferences;
 
@@ -144,6 +179,21 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private final String mainScreenIconsSizeKey;
     private final int mainScreenIconsSizeDefault;
 
+    private final String pinnedColumnSideKey;
+    private final String pinnedColumnSideDefault;
+
+    private final String pinnedApplicationsKey;
+    private final String pinnedApplicationsDefault;
+
+    private final String pinnedColumnIconsSizeKey;
+    private final int pinnedColumnIconsSizeDefault;
+
+    private final String pinnedColumnFillFromBottomKey;
+    private final boolean pinnedColumnFillFromBottomDefault;
+
+    private final String pinnedColumnEdgePaddingKey;
+    private final int pinnedColumnEdgePaddingDefault;
+
     private final String nextPageButtonKeyCodeKey;
     private final String nextPageButtonScanCodeKey;
 
@@ -151,6 +201,7 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private final String previousPageButtonScanCodeKey;
 
     private final Set<String> mainScreenPreferenceKeys = new HashSet<>();
+    private final Set<String> pinnedColumnPreferenceKeys = new HashSet<>();
 
     private final Map<OnIconsThemeChangeListener, Object> iconsThemeChangeListeners = new WeakHashMap<>();
     private final Map<OnSortingStrategyChangeListener, Object> sortingStrategyListeners = new WeakHashMap<>();
@@ -159,6 +210,9 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private final Map<OnWifiSwitchEnabledChangeListener, Object> wifiSwitchEnabledChangeListeners = new WeakHashMap<>();
     private final Map<OnMainScreenSettingsChangeListener, Object> mainScreenSettingsChangeListeners = new WeakHashMap<>();
     private final Map<OnBacklightSwitchEnabledChangeListener, Object> backlightSwitchEnabledChangeListeners = new WeakHashMap<>();
+    private final Map<OnPinnedColumnSideChangeListener, Object> pinnedColumnSideChangeListeners = new WeakHashMap<>();
+    private final Map<OnPinnedApplicationsChangeListener, Object> pinnedApplicationsChangeListeners = new WeakHashMap<>();
+    private final Map<OnPinnedColumnSettingsChangeListener, Object> pinnedColumnSettingsChangeListeners = new WeakHashMap<>();
 
     private ApplicationSettings(@NonNull final Resources resources, @NonNull final SharedPreferences sharedPreferences) {
         this.sortingStrategies = new SortingStrategies(this::getDefaultReaderApplication);
@@ -192,6 +246,21 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         this.mainScreenIconsSizeKey = resources.getString(R.string.main_screen_icons_size_key);
         this.mainScreenIconsSizeDefault = resources.getInteger(R.integer.main_screen_icons_size_default_value);
 
+        this.pinnedColumnSideKey = resources.getString(R.string.pinned_column_side_key);
+        this.pinnedColumnSideDefault = resources.getString(R.string.pinned_column_side_default_value);
+
+        this.pinnedApplicationsKey = resources.getString(R.string.pinned_applications_key);
+        this.pinnedApplicationsDefault = "";
+
+        this.pinnedColumnIconsSizeKey = resources.getString(R.string.pinned_column_icons_size_key);
+        this.pinnedColumnIconsSizeDefault = resources.getInteger(R.integer.pinned_column_icons_size_default_value);
+
+        this.pinnedColumnFillFromBottomKey = resources.getString(R.string.pinned_column_fill_from_bottom_key);
+        this.pinnedColumnFillFromBottomDefault = resources.getBoolean(R.bool.pinned_column_fill_from_bottom_default_value);
+
+        this.pinnedColumnEdgePaddingKey = resources.getString(R.string.pinned_column_edge_padding_key);
+        this.pinnedColumnEdgePaddingDefault = resources.getInteger(R.integer.pinned_column_edge_padding_default_value);
+
         this.nextPageButtonKeyCodeKey = resources.getString(R.string.next_page_button_key_code_key);
         this.nextPageButtonScanCodeKey = resources.getString(R.string.next_page_button_scan_code_key);
 
@@ -200,6 +269,10 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
 
         mainScreenPreferenceKeys.add(mainScreenColumnsKey);
         mainScreenPreferenceKeys.add(mainScreenIconsSizeKey);
+
+        pinnedColumnPreferenceKeys.add(pinnedColumnIconsSizeKey);
+        pinnedColumnPreferenceKeys.add(pinnedColumnFillFromBottomKey);
+        pinnedColumnPreferenceKeys.add(pinnedColumnEdgePaddingKey);
     }
 
     public Comparator<ApplicationInfo> getSortingStrategy() {
@@ -241,6 +314,37 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         val columns = sharedPreferences.getInt(mainScreenColumnsKey, mainScreenColumnsDefault);
         val iconsSize = sharedPreferences.getInt(mainScreenIconsSizeKey, mainScreenIconsSizeDefault);
         return new MainScreenPreferences(columns, iconsSize);
+    }
+
+    public PinnedColumnSide getPinnedColumnSide() {
+        val side = sharedPreferences.getString(pinnedColumnSideKey, pinnedColumnSideDefault);
+        return PinnedColumnSide.valueOf(side);
+    }
+
+    public PinnedApplications getPinnedApplications() {
+        val serialized = sharedPreferences.getString(pinnedApplicationsKey, pinnedApplicationsDefault);
+        return PinnedApplications.parse(serialized);
+    }
+
+    public PinnedColumnPreferences getPinnedColumnPreferences() {
+        val iconSize = sharedPreferences.getInt(pinnedColumnIconsSizeKey, pinnedColumnIconsSizeDefault);
+        val fillFromBottom = sharedPreferences.getBoolean(pinnedColumnFillFromBottomKey, pinnedColumnFillFromBottomDefault);
+        val edgePadding = sharedPreferences.getInt(pinnedColumnEdgePaddingKey, pinnedColumnEdgePaddingDefault);
+        return new PinnedColumnPreferences(iconSize, fillFromBottom, edgePadding);
+    }
+
+    public void pinApplications(@NonNull final Collection<String> flattenComponentNames) {
+        val updated = getPinnedApplications().add(flattenComponentNames);
+        sharedPreferences.edit()
+                .putString(pinnedApplicationsKey, updated.serialize())
+                .apply();
+    }
+
+    public void unpinApplications(@NonNull final Collection<String> flattenComponentNames) {
+        val updated = getPinnedApplications().remove(flattenComponentNames);
+        sharedPreferences.edit()
+                .putString(pinnedApplicationsKey, updated.serialize())
+                .apply();
     }
 
     public KeyAssignment getNextPageButton() {
@@ -312,6 +416,21 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         mainScreenSettingsChangeListeners.put(listener, null);
     }
 
+    @SuppressWarnings("ConstantConditions")
+    public void registerPinnedColumnSideChangeListener(@NonNull final OnPinnedColumnSideChangeListener listener) {
+        pinnedColumnSideChangeListeners.put(listener, null);
+    }
+
+    @SuppressWarnings("ConstantConditions")
+    public void registerPinnedApplicationsChangeListener(@NonNull final OnPinnedApplicationsChangeListener listener) {
+        pinnedApplicationsChangeListeners.put(listener, null);
+    }
+
+    @SuppressWarnings("ConstantConditions")
+    public void registerPinnedColumnPreferencesChangeListener(@NonNull final OnPinnedColumnSettingsChangeListener listener) {
+        pinnedColumnSettingsChangeListeners.put(listener, null);
+    }
+
     public void notifyApplicationRemoved(final String packageName) {
         if (getIconsTheme().equals(packageName)) {
             val edit = sharedPreferences.edit();
@@ -366,6 +485,18 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         if (key.equals(defaultReaderAppKey) && READER_APP_FIRST == getSortingStrategyName()) {
             notifySortingStrategyChanged(getSortingStrategy());
         }
+
+        if (key.equals(pinnedColumnSideKey)) {
+            notifyPinnedColumnSideChanged(getPinnedColumnSide());
+        }
+
+        if (key.equals(pinnedApplicationsKey)) {
+            notifyPinnedApplicationsChanged(getPinnedApplications());
+        }
+
+        if (pinnedColumnPreferenceKeys.contains(key)) {
+            notifyPinnedColumnPreferencesChanged(getPinnedColumnPreferences());
+        }
     }
 
     private void notifyIconsThemeChanged(final String newPackageName) {
@@ -407,6 +538,24 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private void notifyMainScreenPreferencesChanged(final MainScreenPreferences newPreferences) {
         for (val listener : mainScreenSettingsChangeListeners.keySet()) {
             listener.mainScreenPreferencesChanged(newPreferences);
+        }
+    }
+
+    private void notifyPinnedColumnSideChanged(final PinnedColumnSide newSide) {
+        for (val listener : pinnedColumnSideChangeListeners.keySet()) {
+            listener.pinnedColumnSideChanged(newSide);
+        }
+    }
+
+    private void notifyPinnedApplicationsChanged(final PinnedApplications newPinnedApplications) {
+        for (val listener : pinnedApplicationsChangeListeners.keySet()) {
+            listener.pinnedApplicationsChanged(newPinnedApplications);
+        }
+    }
+
+    private void notifyPinnedColumnPreferencesChanged(final PinnedColumnPreferences newPreferences) {
+        for (val listener : pinnedColumnSettingsChangeListeners.keySet()) {
+            listener.pinnedColumnPreferencesChanged(newPreferences);
         }
     }
 

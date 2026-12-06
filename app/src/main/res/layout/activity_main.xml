@@ -27,18 +27,40 @@
     android:id="@+id/launcher_layout_id"
     tools:context="org.ds.simple.ink.launcher.LauncherMainActivity">
 
-    <org.ds.simple.ink.launcher.drawer.ApplicationDrawer
-        android:id="@+id/apps_grid"
+    <LinearLayout
+        android:id="@+id/apps_area"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:gravity="center"
-        android:layout_margin="10dp"
-        android:verticalSpacing="10dp"
-        android:horizontalSpacing="10dp"
-        android:scrollbars="none"
-        android:listSelector="@android:color/transparent"
-        tools:ignore="MissingConstraints"
-        />
+        android:orientation="horizontal"
+        tools:ignore="MissingConstraints">
+
+        <org.ds.simple.ink.launcher.drawer.PinnedAppsColumn
+            android:id="@+id/pinned_apps_column"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="10dp"
+            android:scrollbars="none"
+            android:listSelector="@android:color/transparent"
+            android:background="@null"
+            android:clipToPadding="false"
+            />
+
+        <org.ds.simple.ink.launcher.drawer.ApplicationDrawer
+            android:id="@+id/apps_grid"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:layout_margin="10dp"
+            android:verticalSpacing="10dp"
+            android:horizontalSpacing="10dp"
+            android:scrollbars="none"
+            android:listSelector="@android:color/transparent"
+            />
+
+    </LinearLayout>
 
     <org.ds.simple.ink.launcher.toolbar.ApplicationDrawerToolbar
         android:id="@+id/app_drawer_toolbar"

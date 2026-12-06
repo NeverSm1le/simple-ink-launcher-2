@@ -26,4 +26,6 @@
     <string name="write_permissions_request_message">Write permissions to system settings are required to control brightness level.</string>
     <string name="app_drawer_item_hide">Hide</string>
     <string name="app_drawer_item_delete">Delete</string>
+    <string name="app_drawer_item_pin">Pin</string>
+    <string name="app_drawer_item_unpin">Unpin</string>
 </resources>

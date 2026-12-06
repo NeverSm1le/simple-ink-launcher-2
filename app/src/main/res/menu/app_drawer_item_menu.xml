@@ -23,6 +23,12 @@
     >
 
     <item
+        android:id="@+id/pin_action"
+        android:icon="@drawable/ic_pin_application"
+        android:title="@string/app_drawer_item_pin"
+        />
+
+    <item
         android:id="@+id/hide_action"
         android:icon="@drawable/ic_hide_application"
         android:title="@string/app_drawer_item_hide"

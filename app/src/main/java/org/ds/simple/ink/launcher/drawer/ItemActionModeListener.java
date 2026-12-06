@@ -32,8 +32,8 @@ import org.ds.simple.ink.launcher.BaseLauncherActivity;
 import org.ds.simple.ink.launcher.R;
 import org.ds.simple.ink.launcher.apps.ApplicationInfo;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -44,34 +44,48 @@ import static com.google.common.collect.Iterables.getOnlyElement;
 public class ItemActionModeListener implements AbsListView.MultiChoiceModeListener {
 
     private final BaseLauncherActivity activity;
-    private final Set<ApplicationInfo> selections = new HashSet<>();
+    private final Map<Integer, ApplicationInfo> selectionsByPosition = new TreeMap<>();
     private final Function<Integer, ApplicationInfo> selectionSupplier;
 
     @Override
     public boolean onCreateActionMode(final ActionMode mode, final Menu menu) {
         mode.getMenuInflater().inflate(R.menu.app_drawer_item_menu, menu);
+        updatePinActionVisibility(menu);
         return true;
+    }
+
+    private void updatePinActionVisibility(final Menu menu) {
+        val pinItem = menu.findItem(R.id.pin_action);
+        if (pinItem != null) {
+            val side = activity.getApplicationSettings().getPinnedColumnSide();
+            pinItem.setVisible(side != PinnedColumnSide.OFF);
+        }
     }
 
     @Override
     public void onItemCheckedStateChanged(final ActionMode mode, final int position, final long id, final boolean checked) {
         val selection = selectionSupplier.apply(position);
-        if (updateSelections(selection, checked)) {
-            mode.setTitle("  " + selections.size());
+        if (updateSelections(position, selection, checked)) {
+            mode.setTitle("  " + selectionsByPosition.size());
             val deleteItem = mode.getMenu().findItem(R.id.delete_action);
-            deleteItem.setVisible(selections.size() <= 1);
+            deleteItem.setVisible(selectionsByPosition.size() <= 1);
         }
     }
 
-    private boolean updateSelections(final ApplicationInfo selection, final boolean checked) {
-        return checked ? selections.add(selection) : selections.remove(selection);
+    private boolean updateSelections(final int position, final ApplicationInfo selection, final boolean checked) {
+        if (checked) {
+            return selectionsByPosition.put(position, selection) == null;
+        }
+        return selectionsByPosition.remove(position) != null;
     }
 
     @Override
     public boolean onActionItemClicked(final ActionMode mode, final MenuItem item) {
         // resource ids are not compile-time constants since AGP 8, so a switch cannot be used here
         final int itemId = item.getItemId();
-        if (itemId == R.id.hide_action) {
+        if (itemId == R.id.pin_action) {
+            pinSelections();
+        } else if (itemId == R.id.hide_action) {
             markSelectionsAsHidden();
         } else if (itemId == R.id.delete_action) {
             requestSelectionDelete();
@@ -82,8 +96,17 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
         return true;
     }
 
+    private void pinSelections() {
+        val appsToPin = FluentIterable.from(selectionsByPosition.values())
+                .transform(ApplicationInfo::getFlattenName)
+                .toList();
+
+        val settings = activity.getApplicationSettings();
+        settings.pinApplications(appsToPin);
+    }
+
     private void markSelectionsAsHidden() {
-        val newHiddenApps = FluentIterable.from(selections)
+        val newHiddenApps = FluentIterable.from(selectionsByPosition.values())
                 .transform(ApplicationInfo::getFlattenName)
                 .toSet();
 
@@ -92,7 +115,7 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
     }
 
     private void requestSelectionDelete() {
-        val packageName = getOnlyElement(selections)
+        val packageName = getOnlyElement(selectionsByPosition.values())
                 .getComponentName()
                 .getPackageName();
 
@@ -103,11 +126,12 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
 
     @Override
     public boolean onPrepareActionMode(final ActionMode mode, final Menu menu) {
-        return false;
+        updatePinActionVisibility(menu);
+        return true;
     }
 
     @Override
     public void onDestroyActionMode(final ActionMode mode) {
-        selections.clear();
+        selectionsByPosition.clear();
     }
 }
