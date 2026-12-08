@@ -17,7 +17,7 @@
   -->
 
 <resources>
-    <string name="app_name">Simple Ink Launcher</string>
+    <string name="app_name">Simple Ink Launcher Fork</string>
     <string name="total_item_count_label">Total items: %1$d</string>
     <string name="ok_button">OK</string>
     <string name="wifi_enabled">Wi-Fi enabled</string>
@@ -28,4 +28,11 @@
     <string name="app_drawer_item_delete">Delete</string>
     <string name="app_drawer_item_pin">Pin</string>
     <string name="app_drawer_item_unpin">Unpin</string>
+    <string name="app_drawer_item_change_icon">Change icon</string>
+    <string name="icon_picker_title">Change icon</string>
+    <string name="icon_picker_change_pack">Change pack</string>
+    <string name="icon_picker_default_icon">Default icon</string>
+    <string name="icon_picker_search_hint">Filter icons</string>
+    <string name="icon_picker_no_packs">No icon packs installed</string>
+    <string name="icon_picker_no_icons">No icons found</string>
 </resources>

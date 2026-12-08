@@ -31,8 +31,6 @@ import java.util.Map;
 import lombok.NonNull;
 import lombok.val;
 
-import static org.ds.simple.ink.launcher.utils.Exceptions.execute;
-
 public class IconsTheme {
 
     /**
@@ -84,8 +82,7 @@ public class IconsTheme {
     }
 
     private Optional<Drawable> loadDrawable(final String drawableName) {
-        val id = iconResources.getIdentifier(drawableName, "drawable", packageName);
-        return execute(() -> iconResources.getDrawable(id));
+        return IconPackDrawableLoader.loadDrawable(iconResources, packageName, drawableName);
     }
 
     private boolean isNotInitialized() {

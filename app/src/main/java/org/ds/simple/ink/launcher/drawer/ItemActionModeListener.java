@@ -29,6 +29,7 @@ import com.google.common.base.Function;
 import com.google.common.collect.FluentIterable;
 
 import org.ds.simple.ink.launcher.BaseLauncherActivity;
+import org.ds.simple.ink.launcher.IconPickerActivity;
 import org.ds.simple.ink.launcher.R;
 import org.ds.simple.ink.launcher.apps.ApplicationInfo;
 
@@ -67,8 +68,13 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
         val selection = selectionSupplier.apply(position);
         if (updateSelections(position, selection, checked)) {
             mode.setTitle("  " + selectionsByPosition.size());
+            val singleSelection = selectionsByPosition.size() <= 1;
             val deleteItem = mode.getMenu().findItem(R.id.delete_action);
-            deleteItem.setVisible(selectionsByPosition.size() <= 1);
+            deleteItem.setVisible(singleSelection);
+            val changeIconItem = mode.getMenu().findItem(R.id.change_icon_action);
+            if (changeIconItem != null) {
+                changeIconItem.setVisible(singleSelection);
+            }
         }
     }
 
@@ -87,6 +93,8 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
             pinSelections();
         } else if (itemId == R.id.hide_action) {
             markSelectionsAsHidden();
+        } else if (itemId == R.id.change_icon_action) {
+            openIconPicker();
         } else if (itemId == R.id.delete_action) {
             requestSelectionDelete();
         } else {
@@ -112,6 +120,11 @@ public class ItemActionModeListener implements AbsListView.MultiChoiceModeListen
 
         val settings = activity.getApplicationSettings();
         settings.notifyNewHiddenApplications(newHiddenApps);
+    }
+
+    private void openIconPicker() {
+        val selectedApp = getOnlyElement(selectionsByPosition.values());
+        activity.startActivity(IconPickerActivity.createIntent(activity, selectedApp));
     }
 
     private void requestSelectionDelete() {

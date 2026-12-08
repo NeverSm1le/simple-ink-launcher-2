@@ -53,10 +53,12 @@ public class LauncherApplication extends Application {
 
         applicationSettings.registerIconsThemeChangeListener(iconsThemeRepository);
         iconsThemeRepository.registerOnIconsThemeLoadListener(applicationRepository);
+        applicationSettings.registerIconOverridesChangeListener(applicationRepository);
 
         val iconsThemePackage = applicationSettings.getIconsTheme();
         val currentIconsTheme = iconsThemeRepository.loadTheme(iconsThemePackage);
         applicationRepository.setIconsTheme(currentIconsTheme);
+        applicationRepository.setIconOverrides(applicationSettings.getIconOverrides());
 
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
         sharedPreferences.registerOnSharedPreferenceChangeListener(applicationSettings);

@@ -35,6 +35,12 @@
         />
 
     <item
+        android:id="@+id/change_icon_action"
+        android:icon="@drawable/ic_icons_theme"
+        android:title="@string/app_drawer_item_change_icon"
+        />
+
+    <item
         android:id="@+id/delete_action"
         android:title="@string/app_drawer_item_delete"
         android:icon="@drawable/ic_delete_application"

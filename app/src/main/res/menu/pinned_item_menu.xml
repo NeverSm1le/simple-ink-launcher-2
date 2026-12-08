@@ -25,4 +25,9 @@
         android:id="@+id/unpin_action"
         android:icon="@drawable/ic_unpin_application"
         android:title="@string/app_drawer_item_unpin" />
+
+    <item
+        android:id="@+id/change_icon_action"
+        android:icon="@drawable/ic_icons_theme"
+        android:title="@string/app_drawer_item_change_icon" />
 </menu>

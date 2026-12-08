@@ -31,6 +31,8 @@ import com.google.common.base.Function;
 import com.google.common.base.Predicate;
 import com.google.common.collect.FluentIterable;
 
+import org.ds.simple.ink.launcher.settings.ApplicationSettings;
+
 import java.lang.ref.SoftReference;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -45,7 +47,9 @@ import lombok.val;
 import static android.content.Intent.ACTION_MAIN;
 import static android.content.Intent.CATEGORY_LAUNCHER;
 
-public final class ApplicationRepository implements IconsThemeRepository.OnIconsThemeLoadedListener {
+public final class ApplicationRepository implements
+        IconsThemeRepository.OnIconsThemeLoadedListener,
+        ApplicationSettings.OnIconOverridesChangeListener {
 
     public interface OnCacheUpdateListener {
 
@@ -85,6 +89,8 @@ public final class ApplicationRepository implements IconsThemeRepository.OnIcons
      */
     private IconsTheme iconsTheme = IconsTheme.NOT_INITIALIZED;
 
+    private volatile IconOverrides iconOverrides = IconOverrides.empty();
+
     /**
      * The cache will be initialized on the first call to {@link #listAll(boolean)}.
      * Defined as soft reference, so it could be purged by GC if there is such a need.
@@ -97,6 +103,10 @@ public final class ApplicationRepository implements IconsThemeRepository.OnIcons
 
     public void setIconsTheme(@NonNull final IconsTheme iconsTheme) {
         this.iconsTheme = iconsTheme;
+    }
+
+    public void setIconOverrides(@NonNull final IconOverrides iconOverrides) {
+        this.iconOverrides = iconOverrides;
     }
 
     /**
@@ -149,6 +159,12 @@ public final class ApplicationRepository implements IconsThemeRepository.OnIcons
         notifyAboutApplicationEvent();
     }
 
+    @Override
+    public void iconOverridesChanged(final IconOverrides newIconOverrides) {
+        this.iconOverrides = (newIconOverrides != null) ? newIconOverrides : IconOverrides.empty();
+        notifyAboutApplicationEvent();
+    }
+
     public static ApplicationRepository from(@NonNull final Context context) {
         return new ApplicationRepository(context.getPackageManager());
     }
@@ -178,6 +194,15 @@ public final class ApplicationRepository implements IconsThemeRepository.OnIcons
         }
 
         private Drawable getIcon(final ComponentName componentName, final ResolveInfo resolveInfo) {
+            val override = iconOverrides.get(componentName.flattenToString());
+            if (override.isPresent()) {
+                val entry = override.get();
+                val customIcon = IconPackDrawableLoader.loadDrawable(
+                        packageManager, entry.getPackageName(), entry.getDrawableName());
+                if (customIcon.isPresent()) {
+                    return customIcon.get();
+                }
+            }
             return iconsTheme.getDrawable(componentName.toString(), () -> resolveInfo.loadIcon(packageManager));
         }
     }

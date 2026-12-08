@@ -58,7 +58,7 @@ class AppFilterItems implements Iterable<Item>, Iterator<Item> {
             eventType = getNext();
         }
 
-        for (int type = eventType; type != END_DOCUMENT; type = getNext()) {
+        for (int type = eventType; type >= 0 && type != END_DOCUMENT; type = getNext()) {
             if (type == START_TAG && "item".equals(parser.getName())) {
                 return true;
             }

@@ -18,15 +18,31 @@
 
 apply plugin: 'com.android.application'
 
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace 'org.ds.simple.ink.launcher'
     compileSdk 35
+	signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     defaultConfig {
-        applicationId "org.ds.simple.ink.launcher"
+        applicationId "com.simple.ink.launcher.fork"
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName "1.2"
+        versionCode 2
+        versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -36,6 +52,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+			if (keystorePropertiesFile.exists()) { signingConfig signingConfigs.release }
             android.applicationVariants.all { variant ->
                 variant.outputs.all {
                     outputFileName = "${applicationId}-${versionName}-${variant.buildType.name}.apk"
@@ -51,6 +68,10 @@ android {
         unitTests {
             includeAndroidResources = true
         }
+    }
+
+    lint {
+        disable 'MissingTranslation'
     }
 }
 

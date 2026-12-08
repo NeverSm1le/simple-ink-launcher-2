@@ -28,6 +28,7 @@ import com.google.common.collect.ImmutableSet;
 
 import org.ds.simple.ink.launcher.R;
 import org.ds.simple.ink.launcher.apps.ApplicationInfo;
+import org.ds.simple.ink.launcher.apps.IconOverrides;
 import org.ds.simple.ink.launcher.drawer.PinnedApplications;
 import org.ds.simple.ink.launcher.drawer.PinnedColumnSide;
 import org.ds.simple.ink.launcher.settings.ApplicationSettings.OnMainScreenSettingsChangeListener.MainScreenPreferences;
@@ -148,10 +149,21 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         }
     }
 
+    public interface OnIconOverridesChangeListener {
+
+        /**
+         * Called after per-app custom icon overrides change.
+         */
+        void iconOverridesChanged(final IconOverrides newIconOverrides);
+    }
+
     private final SortingStrategies sortingStrategies;
     private final SharedPreferences sharedPreferences;
 
     private final String iconsThemeKey;
+    private final String iconOverridesKey;
+    private final String iconOverridesDefault;
+
     private final String defaultReaderAppKey;
     private final String defaultReaderAppDefault;
 
@@ -213,12 +225,15 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private final Map<OnPinnedColumnSideChangeListener, Object> pinnedColumnSideChangeListeners = new WeakHashMap<>();
     private final Map<OnPinnedApplicationsChangeListener, Object> pinnedApplicationsChangeListeners = new WeakHashMap<>();
     private final Map<OnPinnedColumnSettingsChangeListener, Object> pinnedColumnSettingsChangeListeners = new WeakHashMap<>();
+    private final Map<OnIconOverridesChangeListener, Object> iconOverridesChangeListeners = new WeakHashMap<>();
 
     private ApplicationSettings(@NonNull final Resources resources, @NonNull final SharedPreferences sharedPreferences) {
         this.sortingStrategies = new SortingStrategies(this::getDefaultReaderApplication);
         this.sharedPreferences = sharedPreferences;
 
         this.iconsThemeKey = resources.getString(R.string.icons_theme_key);
+        this.iconOverridesKey = resources.getString(R.string.icon_overrides_key);
+        this.iconOverridesDefault = "";
         this.defaultReaderAppKey = resources.getString(R.string.default_reader_app_key);
         this.defaultReaderAppDefault = resources.getString(R.string.default_reader_app_default_value);
 
@@ -298,6 +313,27 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     public String getIconsTheme() {
         val flattenComponentName = sharedPreferences.getString(iconsThemeKey, "");
         return ComponentNameUtils.packageNameFrom(flattenComponentName);
+    }
+
+    public IconOverrides getIconOverrides() {
+        val serialized = sharedPreferences.getString(iconOverridesKey, iconOverridesDefault);
+        return IconOverrides.parse(serialized);
+    }
+
+    public void setIconOverride(@NonNull final String flattenComponentName,
+                                @NonNull final String packPackageName,
+                                @NonNull final String drawableName) {
+        val updated = getIconOverrides().with(flattenComponentName, packPackageName, drawableName);
+        sharedPreferences.edit()
+                .putString(iconOverridesKey, updated.serialize())
+                .apply();
+    }
+
+    public void clearIconOverride(@NonNull final String flattenComponentName) {
+        val updated = getIconOverrides().without(flattenComponentName);
+        sharedPreferences.edit()
+                .putString(iconOverridesKey, updated.serialize())
+                .apply();
     }
 
     public ComponentName getDefaultReaderApplicationComponentName() {
@@ -431,6 +467,11 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         pinnedColumnSettingsChangeListeners.put(listener, null);
     }
 
+    @SuppressWarnings("ConstantConditions")
+    public void registerIconOverridesChangeListener(@NonNull final OnIconOverridesChangeListener listener) {
+        iconOverridesChangeListeners.put(listener, null);
+    }
+
     public void notifyApplicationRemoved(final String packageName) {
         if (getIconsTheme().equals(packageName)) {
             val edit = sharedPreferences.edit();
@@ -456,6 +497,10 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
         }
         if (key.equals(iconsThemeKey)) {
             notifyIconsThemeChanged(getIconsTheme());
+        }
+
+        if (key.equals(iconOverridesKey)) {
+            notifyIconOverridesChanged(getIconOverrides());
         }
 
         if (key.equals(toolbarLocationKey)) {
@@ -556,6 +601,12 @@ public class ApplicationSettings implements SharedPreferences.OnSharedPreference
     private void notifyPinnedColumnPreferencesChanged(final PinnedColumnPreferences newPreferences) {
         for (val listener : pinnedColumnSettingsChangeListeners.keySet()) {
             listener.pinnedColumnPreferencesChanged(newPreferences);
+        }
+    }
+
+    private void notifyIconOverridesChanged(final IconOverrides newIconOverrides) {
+        for (val listener : iconOverridesChangeListeners.keySet()) {
+            listener.iconOverridesChanged(newIconOverrides);
         }
     }
 

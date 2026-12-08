@@ -27,6 +27,7 @@ import com.google.common.base.Function;
 import com.google.common.collect.FluentIterable;
 
 import org.ds.simple.ink.launcher.BaseLauncherActivity;
+import org.ds.simple.ink.launcher.IconPickerActivity;
 import org.ds.simple.ink.launcher.R;
 import org.ds.simple.ink.launcher.apps.ApplicationInfo;
 
@@ -35,6 +36,8 @@ import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+
+import static com.google.common.collect.Iterables.getOnlyElement;
 
 @RequiredArgsConstructor
 public class PinnedItemActionModeListener implements AbsListView.MultiChoiceModeListener {
@@ -54,6 +57,10 @@ public class PinnedItemActionModeListener implements AbsListView.MultiChoiceMode
         val selection = selectionSupplier.apply(position);
         if (updateSelections(selection, checked)) {
             mode.setTitle("  " + selections.size());
+            val changeIconItem = mode.getMenu().findItem(R.id.change_icon_action);
+            if (changeIconItem != null) {
+                changeIconItem.setVisible(selections.size() <= 1);
+            }
         }
     }
 
@@ -67,6 +74,8 @@ public class PinnedItemActionModeListener implements AbsListView.MultiChoiceMode
         final int itemId = item.getItemId();
         if (itemId == R.id.unpin_action) {
             unpinSelections();
+        } else if (itemId == R.id.change_icon_action) {
+            openIconPicker();
         } else {
             return false;
         }
@@ -81,6 +90,11 @@ public class PinnedItemActionModeListener implements AbsListView.MultiChoiceMode
 
         val settings = activity.getApplicationSettings();
         settings.unpinApplications(appsToUnpin);
+    }
+
+    private void openIconPicker() {
+        val selectedApp = getOnlyElement(selections);
+        activity.startActivity(IconPickerActivity.createIntent(activity, selectedApp));
     }
 
     @Override

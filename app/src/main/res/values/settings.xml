@@ -64,6 +64,7 @@
     <string name="icons_theme_title">Icons theme</string>
     <string name="icons_theme_summary">Define custom icons theme</string>
     <string name="icons_theme_default_label">Default</string>
+    <string name="icon_overrides_key" translatable="false">iconOverrides</string>
 
     <!-- Main screen preferences -->
     <string name="main_screen_preferences_key" translatable="false">mainScreenPreferences</string>
